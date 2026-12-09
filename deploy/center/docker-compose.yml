@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: yunshu-prometheus
+    restart: always
+    # 注意：使用 host 网络是为了避免容器内无法访问宿主机 Tailscale 网段的问题
+    network_mode: host
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: yunshu-grafana
+    restart: always
+    network_mode: host
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin # 默认密码，建议登录后修改
+    volumes:
+      - ./grafana-data:/var/lib/grafana
+
+  node_exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: yunshu-node-exporter
+    restart: always
+    network_mode: host
+    pid: host
+    volumes:
+      - "/:/host:ro,rslave"
+    command: ["--path.rootfs=/host"]
+    security_opt:
+      - label=disable # 适配 SELinux

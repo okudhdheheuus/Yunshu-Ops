@@ -1,0 +1,30 @@
+servers:
+  - name: vm-app-01
+    host: x.x.x.x
+    port: 22
+    username: xx
+    auth: key
+    key_file: xx
+    tags: [ "local", "app", "rocky" ]
+
+  - name: cloud-prod-01
+    host: x.x.x.x
+    port: 22
+    username: xx
+    auth: key
+    key_file: xx
+    tags: [ "cloud", "middleware", "prod", "rocky" ]
+
+pool:
+  max_size: 8
+  max_per_host: 3
+  idle_ttl_sec: 120
+  connect_timeout_sec: 10
+
+retry:
+  attempts: 3
+  base_delay_sec: 0.5
+  max_delay_sec: 8
+
+cmd_timeout_sec: 30
+report_dir: ./reports

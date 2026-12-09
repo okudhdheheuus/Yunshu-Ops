@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  # 监控 Prometheus 自身
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # 监控本机（宿主机）及目标机群的 Node Exporter
+  - job_name: 'nodes'
+    static_configs:
+      - targets:
+          - '127.0.0.1:9100'
+          - 'TARGET_NODE_IP_1:9100'  # 替换为你的被管主机 IP
+          # - 'TARGET_NODE_IP_2:9100'
+
+  # 抓取云枢 (Yunshu) 平台自身的连接池指标
+  - job_name: 'yunshu'
+    static_configs:
+      - targets: ['YUNSHU_HOST_IP:8000'] # 替换为运行 yunshu 程序的机器 IP

@@ -1,0 +1,13 @@
+services:
+  node_exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: yunshu-node-exporter
+    restart: always
+    ports:
+      - "9100:9100"
+    pid: host
+    volumes:
+      - "/:/host:ro,rslave"
+    command: ["--path.rootfs=/host"]
+    security_opt:
+      - label=disable
