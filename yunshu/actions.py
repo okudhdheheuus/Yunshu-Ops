@@ -54,12 +54,12 @@ class ActionRunner:
                     taken.append(f"[DRY-RUN][{hr.server.name}] 将执行 {action_id}"
                                  f" (未实际执行，加 --apply 启用) ")
                     continue
-                    if not self.auto_approve:
-                        # 真实审批位：生产可接通知渠道回调/人工确认
-                        log.info("等待审批 %s on %s", action_id, hr.server.name)
-                    desc = await fn(self.executor, hr.server)
-                    taken.append(f"[{hr.server.name}] {action_id}: {desc}")
-            return taken
+                if not self.auto_approve:
+                    # 真实审批位：生产可接通知渠道回调/人工确认
+                    log.info("等待审批 %s on %s", action_id, hr.server.name)
+                desc = await fn(self.executor, hr.server)
+                taken.append(f"[{hr.server.name}] {action_id}: {desc}")
+        return taken
 
 
 

@@ -39,8 +39,12 @@ class RemoteExecutor:
             t0 = loop.time()
             try:
                 async with self.pool.connection(server) as conn:
-                    res = await asyncio.wait_for(
-                        conn.run(command,check=False),timeout)
+                    try:
+                        async with asyncio.timeout(timeout):
+                            res = await conn.run(command,check=False)
+                    except TimeoutError:
+                        conn.abort()
+                        raise
                     elapsed = int((loop.time() - t0) * 1000)
                     if res.exit_status == 0 or attempt == self.retry.attempts - 1:
                         return ExecResult(
@@ -62,7 +66,6 @@ class RemoteExecutor:
                 await asyncio.sleep(self._delay(attempt))
                 log.warning("重试 %s (%d/%d): %s",server.name, attempt + 1, self.retry.attempts, last_err)
         return ExecResult(host=server.name,command=command,stdout="",stderr="", exit_code=-1, elapsed_ms=0,ok=False, error=last_err)
-
     async def run_argv(self,server:Server,argv:Sequence[str],timeout:Optional[float] = None) -> ExecResult:
         safe = " ".join(asyncssh.quote(str(a)) for a in argv)
         return await self.run(server, safe, timeout)
