@@ -48,7 +48,7 @@ class ActionRunner:
             for action_id in triggered:
                 fn = ACTIONS.get(action_id)
                 if not fn:
-                    taken.append(f"[{hr.server.name}] 未注册动作 ｛action_id｝")
+                    taken.append(f"[{hr.server.name}] 未注册动作{action_id}")
                     continue
                 if self.dry_run:
                     taken.append(f"[DRY-RUN][{hr.server.name}] 将执行 {action_id}"

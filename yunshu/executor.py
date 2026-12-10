@@ -1,6 +1,5 @@
-
-
 from __future__ import annotations
+from .metrics import CMD_HIST
 import asyncio,random,logging
 from dataclasses import dataclass
 from typing import Optional, Sequence
@@ -33,7 +32,7 @@ class RemoteExecutor:
 
     async def run(self,server: Server,command: str,timeout: Optional[float] = None) -> ExecResult:
         timeout = timeout or self.cmd_timeout
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         last_err: Optional[str] = None
         for attempt in range(self.retry.attempts):
             t0 = loop.time()
@@ -46,6 +45,7 @@ class RemoteExecutor:
                         conn.abort()
                         raise
                     elapsed = int((loop.time() - t0) * 1000)
+                    CMD_HIST.observe(elapsed)
                     if res.exit_status == 0 or attempt == self.retry.attempts - 1:
                         return ExecResult(
                             host=server.name,command=command,
@@ -55,7 +55,7 @@ class RemoteExecutor:
                             ok=res.exit_status == 0,
                             error=last_err,
                         )
-                    last_err = f"非零退出码 ｛res.exit_status｝"
+                    last_err = f"非零退出码 {res.exit_status}"
             except asyncio.TimeoutError:
                 last_err = f"命令超时 {timeout}s"
             except asyncssh.Error as e:

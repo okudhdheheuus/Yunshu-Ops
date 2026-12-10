@@ -4,6 +4,7 @@ from collections import OrderedDict
 from contextlib import asynccontextmanager
 from typing import List,Optional
 import asyncssh
+from .metrics import EVICT_TOTAL, LRU_EVICT_TOTAL
 from .config import Server, PoolConf
 from .credentials import cred_provider
 
@@ -42,7 +43,8 @@ class AsyncConnectionPool:
         async with self._lock:
             bucket = self._pool.get(server.name)
             if bucket:
-                for pc in bucket:
+                for i in range(len(bucket)-1, -1, -1):
+                    pc = bucket[i]
                     if not pc.in_use:
                         if pc.is_alive():
                             pc.in_use = True
@@ -50,7 +52,7 @@ class AsyncConnectionPool:
                             return pc
                         else: # 死了，剔除
                             await self._close_conn(pc)
-                            bucket.remove(pc)
+                            bucket.pop(i)
             if bucket is None:
                 bucket = []
                 self._pool[server.name] = bucket
@@ -85,6 +87,7 @@ class AsyncConnectionPool:
         candidates.sort(key=lambda x: x[0])
         _, name, pc = candidates[0]
         await self._close_conn(pc)
+        LRU_EVICT_TOTAL.inc()
         self._pool[name].remove(pc)
         if not self._pool[name]:
             del self._pool[name]
@@ -108,6 +111,9 @@ class AsyncConnectionPool:
 
     # ---------- TTL 空闲驱逐后台任务-------
     def start_evictor(self) -> None:
+        if self._evictor and not self._evictor.done():
+            return
+
         async def loop():
             while True:
                 await asyncio.sleep(self.conf.idle_ttl_sec / 2)
@@ -123,6 +129,7 @@ class AsyncConnectionPool:
                     idle = now - pc.last_used
                     if not pc.in_use and idle > self.conf.idle_ttl_sec:
                         await self._close_conn(pc)
+                        EVICT_TOTAL.inc()
                         log.info("TTL"
                                  "驱逐 %s (idle=%.0fs)", pc.server.name, idle)
                     else:

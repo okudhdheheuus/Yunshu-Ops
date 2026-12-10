@@ -83,9 +83,7 @@ python -m yunshu.cli --metrics
 python -m yunshu.cli --apply
 ```
 
-这是揉合了所有细节、包含建目录、写配置、中心端自带 node-exporter 的完整版 Markdown 章节。直接全选复制，替换掉你 README 中的监控部署部分即可：
 
-```markdown
 ## 📊 监控栈一键部署 (Observability Stack)
 
 本仓库采用标准的 **中心端 (Center)** + **目标端 (Target)** 分布式架构。请确保两台机器均已安装 Docker 与 Docker Compose。
