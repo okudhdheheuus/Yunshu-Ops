@@ -19,24 +19,24 @@
 
 ```mermaid
 graph TD
-    subgraph Control_Plane ["控制平面 (Windows/Linux 客户端)"]
-        CLI["CLI 入口 / Typer"]
-        Inspector["调度器 / Inspector"]
-        Executor["执行引擎 / Executor"]
-        Pool["异步 SSH 连接池 / Connection Pool"]
-        Checks["声明式检查项 DSL / Checks"]
-        Action["自愈执行器 / ActionRunner"]
-        Metrics["监控探针 / Metrics"]
+    subgraph 控制平面
+        CLI[CLI 入口]
+        Inspector[调度器 Inspector]
+        Executor[执行引擎 Executor]
+        Pool[异步 SSH 连接池]
+        Checks[声明式检查项 DSL]
+        Action[自愈执行器]
+        Metrics[监控探针]
     end
 
-    subgraph Target_Machines ["被管目标机群 (Linux)"]
-        NodeA["Target Node A"]
-        NodeB["Target Node B"]
+    subgraph 目标机群
+        NodeA[Target Node A]
+        NodeB[Target Node B]
     end
 
-    subgraph Observability ["可观测性底座 (云主机)"]
-        Prometheus["Prometheus Server"]
-        Grafana["Grafana Dashboard"]
+    subgraph 可观测性底座
+        Prometheus[Prometheus Server]
+        Grafana[Grafana Dashboard]
     end
 
     CLI --> Inspector
@@ -47,7 +47,7 @@ graph TD
     Pool -->|SSH 长连接| NodeB
     Inspector --> Action
     Action -->|执行修复| Executor
-    Metrics -->|暴露 :8000/metrics| Prometheus
+    Metrics -->|暴露指标| Prometheus
     Prometheus --> Grafana
 ```
 
@@ -227,4 +227,3 @@ docker compose up -d
 
 ## 📄 License
 This project is licensed under the MIT License.
-```
